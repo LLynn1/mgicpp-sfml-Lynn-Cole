@@ -20,7 +20,6 @@ class Game
   void keyReleased(const sf::Event::KeyReleased* event);
   void newAnimal();
  
-
  private:
   std::unique_ptr<Button> startButton;
   std::unique_ptr<Button> exitButton;
@@ -30,7 +29,6 @@ class Game
   std::unique_ptr<Button> nameButton;
   std::unique_ptr<Button> dobButton;
    
-
   sf::RenderWindow& window;
 
   sf::Font font;
@@ -64,7 +62,6 @@ class Game
   sf::Texture reject_stamp_texture;
   sf::Sprite* accept_stamp = nullptr;
   sf::Sprite* reject_stamp = nullptr;
-  
   
   bool passport_accepted = false;
   bool passport_rejected = false;

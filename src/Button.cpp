@@ -14,7 +14,6 @@ Button::Button(const sf::Font& font, const std::string& label,
 	setLabel(label);
 }
 
-
 void Button::draw(sf::RenderWindow& window) const 
 {
 

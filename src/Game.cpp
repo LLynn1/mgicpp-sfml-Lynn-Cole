@@ -31,7 +31,6 @@ bool Game::init()
 		std::cout << "Failed to load wood texture" << std::endl;
 		return false;
 	}
-	
 
 	if (!background_texture.loadFromFile("../Data/Images/WhackaMole Worksheet/background.png"))
 	{
@@ -124,7 +123,6 @@ bool Game::init()
 	passports[0].loadFromFile("../Data/Images/Critter Crossing/penguin passport.png");
 	passports[1].loadFromFile("../Data/Images/Critter Crossing/elephant passport.png");
 	passports[2].loadFromFile("../Data/Images/Critter Crossing/moose passport.png");
-
 
 	animals_names[0] = "Charlie";
 	animals_names[1] = "Oliver";
@@ -386,7 +384,6 @@ void Game::render()
 	}
 }
 
-
 void Game::newAnimal()
 {
 	speechText.setString("");
@@ -406,7 +403,6 @@ void Game::newAnimal()
 
 	character->setTexture(animals[animal_index], true);
 	passport->setTexture(passports[passport_index]);
-
 
 	if (roll < 50)
 	{
@@ -452,7 +448,6 @@ void Game::newAnimal()
 			passport_dob_index = (animal_dob_index + 1 + rand() % 9) % 10;
 		}
 	}
-
 
 	if (days < 1)
 	{
@@ -748,5 +743,3 @@ void Game::keyReleased(const sf::Event::KeyReleased* event)
 	}
 
 }
-
-
