@@ -12,7 +12,7 @@ Game::~Game()
 {
 	delete[] animals;
 	delete[] passports;
-
+	
 	delete character;
 	delete passport;
 
@@ -26,12 +26,18 @@ Game::~Game()
 // We call this once after the game class is instantiated
 bool Game::init()
 {
+	if (!wood_texture.loadFromFile("../Data/Images/kenney_physicspack/PNG/Wood elements/elementWood011.png"))
+	{
+		std::cout << "Failed to load wood texture" << std::endl;
+		return false;
+	}
+	
+
 	if (!background_texture.loadFromFile("../Data/Images/WhackaMole Worksheet/background.png"))
 	{
 		std::cout << "Failed to load background texture" << std::endl;
 		return false;
 	}
-	background.setTexture(background_texture);
 
 	if (!accept_button_texture.loadFromFile("../Data/Images/Critter Crossing/accept button.png") || !reject_button_texture.loadFromFile("../Data/Images/Critter Crossing/reject button.png"))
 	{
@@ -45,6 +51,10 @@ bool Game::init()
 		return false;
 	}
 
+	background.setTexture(background_texture, true);
+	background.setScale({ 1.0f * window.getSize().x / background.getLocalBounds().size.x, 1.0f * window.getSize().y / background.getLocalBounds().size.y });
+	wood.setTexture(wood_texture, true);
+
 	titleText.setString("Critter Crossing");
 	titleText.setCharacterSize(48);
 	titleText.setFillColor(sf::Color::White);
@@ -57,12 +67,12 @@ bool Game::init()
 	instructionsText.setFillColor(sf::Color::White);
 	instructionsText.setPosition({ window.getSize().x / 2 - instructionsText.getLocalBounds().size.x / 2, 300.f });
 
-	scoreText.setString("Score:");
-	scoreText.setCharacterSize(24);
-	scoreText.setFillColor(sf::Color::White);
-	scoreText.setOutlineColor(sf::Color::Black);
-	scoreText.setOutlineThickness(2.f);
-	scoreText.setPosition({ 10.f, 20.f });
+	cashText.setString("cash:");
+	cashText.setCharacterSize(24);
+	cashText.setFillColor(sf::Color::White);
+	cashText.setOutlineColor(sf::Color::Black);
+	cashText.setOutlineThickness(2.f);
+	cashText.setPosition({ 10.f, 20.f });
 
 	turnLeftText.setString("Turns Left:");
 	turnLeftText.setCharacterSize(24);
@@ -81,20 +91,15 @@ bool Game::init()
 	extraText.setFillColor(sf::Color::White);
 	extraText.setCharacterSize(24);
 	extraText.setPosition({ 10.f, 140.f });
-
 	
-	button.setPosition({ 500.f, 300.f });
-	button.setFillColor(sf::Color(139, 69, 19));
-	button.setOutlineColor(sf::Color::Black);
-	button.setOutlineThickness(2.f);
+	speechText.setFillColor(sf::Color::White);
+	speechText.setCharacterSize(24);
+	speechText.setOutlineColor(sf::Color::Black);
+	speechText.setOutlineThickness(2.f);
 
-	buttonText.setString("Start");
-	buttonText.setCharacterSize(28);
-	buttonText.setFillColor(sf::Color::White);
-	buttonText.setOutlineColor(sf::Color::Black);
-	buttonText.setOutlineThickness(2.f);
-	buttonText.setPosition({ 500.f, 415.f });
-	
+	passportText.setCharacterSize(14);
+	passportText.setOutlineColor(sf::Color::Black);
+	passportText.setOutlineThickness(1.f);
 
 	accept_button = new sf::Sprite(accept_button_texture);
 	reject_button = new sf::Sprite(reject_button_texture);
@@ -115,9 +120,33 @@ bool Game::init()
 	animals[1].loadFromFile("../Data/Images/Critter Crossing/elephant.png");
 	animals[2].loadFromFile("../Data/Images/Critter Crossing/moose.png");
 
+
 	passports[0].loadFromFile("../Data/Images/Critter Crossing/penguin passport.png");
 	passports[1].loadFromFile("../Data/Images/Critter Crossing/elephant passport.png");
 	passports[2].loadFromFile("../Data/Images/Critter Crossing/moose passport.png");
+
+
+	animals_names[0] = "Charlie";
+	animals_names[1] = "Oliver";
+	animals_names[2] = "Milo";
+	animals_names[3] = "Teddy";
+	animals_names[4] = "Benny";
+	animals_names[5] = "Archie";
+	animals_names[6] = "Poppy";
+	animals_names[7] = "Daisy";
+	animals_names[8] = "Rosie";
+	animals_names[9] = "Freddie";
+
+	animals_dobs[0] = "14/03/2015";
+	animals_dobs[1] = "27/11/1998";
+	animals_dobs[2] = "05/07/2020";
+	animals_dobs[3] = "19/02/2012";
+	animals_dobs[4] = "30/08/2001";
+	animals_dobs[5] = "11/12/2017";
+	animals_dobs[6] = "22/05/1995";
+	animals_dobs[7] = "03/10/2010";
+	animals_dobs[8] = "16/01/2022";
+	animals_dobs[9] = "09/06/2005";
 
 	character = new sf::Sprite(animals[0]);
 	passport = new sf::Sprite(passports[0]);
@@ -128,9 +157,21 @@ bool Game::init()
 	passport->setScale({ 0.6f, 0.6f });
 	passport->setPosition(sf::Vector2f(window.getSize().x / 2,window.getSize().y / 3));
 
+	startButton = std::make_unique<Button>(font, "Start", sf::Vector2f(420.f, 300.f), sf::Vector2f(240.f, 70.f));
+	exitButton = std::make_unique<Button>(font, "Exit", sf::Vector2f(420.f, 400.f), sf::Vector2f(240.f, 70.f));
+
+	upgrade1Button = std::make_unique<Button>(font, "Extra Animal", sf::Vector2f(120.f, 250.f), sf::Vector2f(240.f, 70.f));
+	upgrade2Button = std::make_unique<Button>(font, "Extra Life", sf::Vector2f(120.f, 350.f), sf::Vector2f(240.f, 70.f));
+	upgrade3Button = std::make_unique<Button>(font, "Pay Increase", sf::Vector2f(120.f, 450.f), sf::Vector2f(240.f, 70.f));
+
+	nameButton = std::make_unique<Button>(font, "Name?", sf::Vector2f(820.f, 50.f), sf::Vector2f(240.f, 70.f));
+	dobButton = std::make_unique<Button>(font, "DOB?", sf::Vector2f(820.f, 150), sf::Vector2f(240.f, 70.f));
+
 	days = 0;
-	score = 0;
-	turnLeft = 5;
+	cash = 0;
+	maxCash = 0;
+	pay = 10;
+	turnLeft = 6;
 	lives = 3;
 	quota = 50;
 
@@ -150,33 +191,32 @@ void Game::update(float dt)
 
 	if (turnLeft <= 0)
 	{
-		if (score >= quota)
+		if (cash >= quota)
 		{
-			current_state = GameState::WIN;
+			maxCash =+ pay;
 			days++;
+			current_state = GameState::WIN;
+			newAnimal();
 			turnLeft = 5 + days;
 			quota = 50 + (days * 15);
 			std::cout << "Day " << days << " completed. New quota: " << quota << std::endl;
 		}
 
-		else if(score < quota)
+		else if(cash < quota)
 		{
 			current_state = GameState::GAMEOVER;
 		}
 
-		
 	}
 
 	if (current_state == GameState::PLAYING)
 	{
 		livesText.setString("Lives: " + std::to_string(lives));
-		scoreText.setString("Score: " + std::to_string(score) + " / " + std::to_string(quota));
+		cashText.setString("quota: " + std::to_string(cash) + " / " + std::to_string(quota));
 		turnLeftText.setString("Turns Left: " + std::to_string(turnLeft));
+		passportText.setPosition({ passport->getPosition().x + 120.f, passport->getPosition().y + 240.f });
 	}
 
-	const auto bounds = buttonText.getGlobalBounds();
-
-	button.setPosition({bounds.position.x + bounds.size.x / 2.f - button.getSize().x / 2.f,bounds.position.y + bounds.size.y / 2.f - button.getSize().y / 2.f});
 }
 
 // Runs after update, use it to tell the window what to draw this frame
@@ -185,34 +225,57 @@ void Game::render()
 	if (current_state == GameState::MENU)
 	{
 		window.clear(sf::Color::Color(0, 0, 139));
+		background.setColor(sf::Color(100, 100, 100));
 		window.draw(background);
 		titleText.setString("Critter Crossing");
 		titleText.setPosition({ window.getSize().x / 2 - titleText.getLocalBounds().size.x / 2, 20.f });
 		window.draw(titleText);
-		instructionsText.setPosition ({ window.getSize().x / 2 - instructionsText.getLocalBounds().size.x / 2, 350.f });
+		instructionsText.setPosition({ window.getSize().x / 2 - instructionsText.getLocalBounds().size.x / 2, 200.f });
 		window.draw(instructionsText);
-		//extraText.setString("Press Enter to Start");
-		//extraText.setCharacterSize(24);
-		//extraText.setPosition({ window.getSize().x / 2 - extraText.getLocalBounds().size.x / 2, 300.f });
-		//window.draw(extraText); 
-		buttonText.setString("Start");
-		buttonText.setCharacterSize(28);
-		buttonText.setPosition({ 500.f, 290.f });
-		window.draw(button);
-		window.draw(buttonText);
+
+		startButton->draw(window);
+		exitButton->draw(window);
+
 		return;
 	}
 
 	if (current_state == GameState::PLAYING)
 	{
 		window.clear();
+		background.setColor(sf::Color(255, 255, 255));
+		background.setPosition({ 0.f, -200.f });
 		window.draw(background);
 		window.draw(*character);
-		window.draw(*passport);
-		window.draw(livesText);
-		window.draw(scoreText);
-		window.draw(turnLeftText);
+		background.setPosition({ 0.f, 0.f });
+		wood.setPosition({ -50.f, window.getSize().y - wood.getLocalBounds().size.y * 4.6f });
+		wood.setScale({ 8.5f, 5.f });
+		window.draw(wood);
 
+		window.draw(*passport);
+		window.draw(passportText);
+		window.draw(livesText);
+		window.draw(cashText);
+		window.draw(turnLeftText);
+		if (speechText.getString() != "")
+		{
+			window.draw(speechText);
+		}
+
+		titleText.setString("Day " + std::to_string(days));
+		titleText.setPosition({ window.getSize().x / 2 - titleText.getLocalBounds().size.x / 2, 20.f });
+		titleText.setCharacterSize(48);
+		window.draw(titleText);
+
+		if (days >= 1)
+		{
+			nameButton->draw(window);
+		}
+
+		if (days >= 2)
+		{
+			dobButton->draw(window);
+		}
+		
 		if (buttons_visible)
 		{
 			window.draw(*accept_button);
@@ -235,83 +298,208 @@ void Game::render()
 	if (current_state == GameState::PAUSED)
 	{
 		window.clear(sf::Color::Color(139, 139, 0));
+		background.setColor(sf::Color(100, 100, 100));
+		character->setColor(sf::Color(100, 100, 100));
+		wood.setColor(sf::Color(100, 100, 100));
+
 		window.draw(background);
+		window.draw(wood);
+		window.draw(*character);
+
+		wood.setColor(sf::Color(255, 255, 255));
+		character->setColor(sf::Color(255, 255, 255));
 		titleText.setString("PAUSED");
 		titleText.setPosition({ window.getSize().x / 2 - titleText.getLocalBounds().size.x / 2, 20.f });
 		window.draw(titleText);
-		//extraText.setString("Press Enter to continue");
-		//extraText.setPosition({ window.getSize().x / 2 - extraText.getLocalBounds().size.x / 2, 300.f });
-		//extraText.setCharacterSize(24);
-		//window.draw(extraText);
-		buttonText.setString("Resume");
-		buttonText.setPosition({ 480.f, 290.f });
-		window.draw(button);
-		window.draw(buttonText);
-		window.draw(instructionsText);
+
+		window.draw(livesText);
+		window.draw(cashText);
+		window.draw(turnLeftText);
+
+		startButton->setLabel("Resume");
+		startButton->draw(window);
+
+		exitButton->draw(window);
+		
 		return;
 	}
 
 	if (current_state == GameState::GAMEOVER)
 	{
 		window.clear(sf::Color::Color(139, 0, 0));
+		background.setColor(sf::Color(200, 100, 100));
 		window.draw(background);
 		titleText.setString("Game Over");
 		titleText.setPosition({ window.getSize().x / 2 - titleText.getLocalBounds().size.x / 2, 20.f });
 		window.draw(titleText);
-		extraText.setString("You have failed to meet your quota of " + std::to_string(quota) + " points");
+
+		extraText.setString("You have failed to meet your quota of " + std::to_string(quota) + " Cash" + "\n					Total cash generated: " + std::to_string(maxCash));
 		extraText.setCharacterSize(24);
-		extraText.setPosition({ window.getSize().x / 2 - extraText.getLocalBounds().size.x / 2, 350.f });
+		extraText.setPosition({ window.getSize().x / 2 - extraText.getLocalBounds().size.x / 2, 150.f });
 		window.draw(extraText);
-		//extraText.setString("Press Enter to return to the menu");
-		//extraText.setPosition({ window.getSize().x / 2 - extraText.getLocalBounds().size.x / 2, 350.f });
-		//window.draw(extraText);
-		buttonText.setString("Resume");
-		buttonText.setPosition({ 480.f, 290.f });
-		window.draw(button);
-		window.draw(buttonText);
+
 		extraText.setString("You survived to day " + std::to_string(days));
-		extraText.setPosition({ window.getSize().x / 2 - extraText.getLocalBounds().size.x / 2, 400.f });
+		extraText.setPosition({ window.getSize().x / 2 - extraText.getLocalBounds().size.x / 2, 250.f });
 		window.draw(extraText);
+
+		startButton->setLabel("Return to Menu");
+		startButton->draw(window);
 		return;
 	}
 
 	if (current_state == GameState::WIN)
 	{
 		window.clear(sf::Color::Color(0, 139, 0));
+		background.setColor(sf::Color(100, 100, 100));
 		window.draw(background);
 		titleText.setString("Day Completed");
 		titleText.setPosition({ window.getSize().x / 2 - titleText.getLocalBounds().size.x / 2, 20.f });
 		window.draw(titleText);
+
 		extraText.setString("You have completed day " + std::to_string(days) + " and met your quota of " + std::to_string(quota) + " points");
 		extraText.setCharacterSize(24);
-		extraText.setPosition({ window.getSize().x / 2 - extraText.getLocalBounds().size.x / 2, 350.f });
+		extraText.setPosition({ window.getSize().x / 2 - extraText.getLocalBounds().size.x / 2, 150.f });
 		window.draw(extraText);
-		//extraText.setString("Press any key to Enter the next day");
-		//extraText.setPosition({ window.getSize().x / 2 - extraText.getLocalBounds().size.x / 2, 300.f });
-		//window.draw(extraText);
-		buttonText.setString("Next Day");
-		buttonText.setPosition({ 480.f, 290.f });
-		window.draw(button);
-		window.draw(buttonText);
+
+		startButton->setPosition(sf::Vector2f({window.getSize().x / 2 - titleText.getLocalBounds().size.x / 2, 600.f }));
+		startButton->setLabel("Next Day");
+		startButton->draw(window);
+
+		upgrade1Button->draw(window);
+		extraText.setString("One more animal a day. Cost: " + std::to_string(upgrade1Cost));
+		extraText.setPosition({ 400.f, 260.f });
+		window.draw(extraText);
+
+		upgrade2Button->draw(window);
+		extraText.setString("One more life. Cost: " + std::to_string(upgrade2Cost));
+		extraText.setPosition({ 400.f, 360.f });
+		window.draw(extraText);
+
+		upgrade3Button->draw(window);
+		extraText.setString("Pay increase. Cost: " + std::to_string(upgrade3Cost));
+		extraText.setPosition({ 400.f, 460.f });
+		window.draw(extraText);
+
+		cashText.setString("Cash: " + std::to_string(cash));
+		window.draw(cashText);
 		return;
 	}
 }
 
+
 void Game::newAnimal()
 {
+	speechText.setString("");
+
 	int animal_index = rand() % 3;
-	int passport_index = rand() % 3;
+	int name_index = rand() % 10;
+	int dob_index = rand() % 10;
+	int passport_index = animal_index;
+	int roll = rand() % 100;
+	int wrongCount;
+
+	animal_name_index = name_index;
+	animal_dob_index = dob_index;
+	
+	passport_name_index = animal_name_index;
+	passport_dob_index = animal_dob_index;
+
 	character->setTexture(animals[animal_index], true);
 	passport->setTexture(passports[passport_index]);
 
-	if (animal_index == passport_index)
-	{
-		should_accept = true;
-	}
 
+	if (roll < 50)
+	{
+		wrongCount = 0;   
+	}
+	else if (roll < 75)
+	{
+		wrongCount = 1;       
+	}
+	else if (roll < 95)
+	{
+		wrongCount = 2;       
+	}
 	else
 	{
-		should_accept = false;
+		wrongCount = 3;       
+	}
+
+	int checks[3] = { 0, 1, 2 };
+
+	// Shuffle  three checks so the wrong details are random
+	for (int i = 0; i < 3; i++)
+	{
+		int other = rand() % 3;
+		int temp = checks[i];
+		checks[i] = checks[other];
+		checks[other] = temp;
+	}
+
+	for (int i = 0; i < wrongCount; i++)
+	{
+		if (checks[i] == 0) // Species
+		{
+			passport_index = (animal_index + 1 + rand() % 2) % 3;
+		}
+
+		else if (checks[i] == 1) // Name
+		{
+			passport_name_index = (animal_name_index + 1 + rand() % 9) % 10;
+		}
+		else if (checks[i] == 2) // DOB
+		{
+			passport_dob_index = (animal_dob_index + 1 + rand() % 9) % 10;
+		}
+	}
+
+
+	if (days < 1)
+	{
+		if (animal_index == passport_index)
+		{
+
+			should_accept = true;
+		}
+
+		else
+		{
+			should_accept = false;
+		}
+	}
+
+	else if (days >= 1 && days < 2)
+	{
+		if (animal_index == passport_index && animal_name_index == passport_name_index)
+		{
+			should_accept = true;
+		}
+		else
+		{
+			should_accept = false;
+		}
+	}
+
+	else if (days >= 2)
+	{
+		if (animal_index == passport_index && animal_name_index == passport_name_index && animal_dob_index == passport_dob_index)
+		{
+			should_accept = true;
+		}
+		else
+		{
+			should_accept = false;
+		}
+	}
+
+	if (days >= 1 && days < 2)
+	{
+		passportText.setString("Name: " + animals_names[passport_name_index]);
+	}
+
+	if (days >= 2)
+	{
+		passportText.setString("Name: " + animals_names[passport_name_index] + "\n\nDOB: " + animals_dobs[passport_dob_index]);
 	}
 
 	character->setTexture(animals[animal_index], true);
@@ -358,7 +546,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 	{
 		sf::Vector2f click = static_cast<sf::Vector2f>(event->position);
 
-		if (buttons_visible && accept_button->getGlobalBounds().contains(click))
+		if (buttons_visible && accept_button->getGlobalBounds().contains(click) && !passport_accepted && !passport_rejected)
 		{
 			passport_accepted = true;
 			passport_rejected = false;
@@ -366,7 +554,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 			std::cout << "Decision selected: ACCEPT" << std::endl;
 		}
 
-		else if (buttons_visible && reject_button->getGlobalBounds().contains(click))
+		else if (buttons_visible && reject_button->getGlobalBounds().contains(click) && !passport_accepted && !passport_rejected)
 		{
 			passport_accepted = false;
 			passport_rejected = true;
@@ -380,17 +568,81 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 			drag_offset = click - passport->getPosition();
 		}
 
-		if (button.getGlobalBounds().contains(click))
+		if (startButton->contains(click) && (current_state == GameState::PAUSED || current_state == GameState::WIN || current_state == GameState::MENU))
 		{
-			if (current_state == GameState::MENU || current_state == GameState::PAUSED || current_state == GameState::WIN)
+			current_state = GameState::PLAYING;
+		}
+
+		if (startButton->contains(click) && current_state == GameState::GAMEOVER)
+		{
+			current_state = GameState::MENU;
+			init();
+		}
+
+		if (exitButton->contains(click) && current_state == GameState::MENU)
+		{
+			window.close();
+		}
+
+		if (nameButton->contains(click) && current_state == GameState::PLAYING)
+		{
+			speechText.setString("\"My name is: " + animals_names[animal_name_index] + "\"");
+			speechText.setPosition({ window.getSize().x / 2 - speechText.getLocalBounds().size.x / 2.5f, 200.f });
+		}
+
+		if (dobButton->contains(click) && current_state == GameState::PLAYING)
+		{
+			speechText.setString("\"My date of birth is: " + animals_dobs[animal_dob_index] + "\"");
+			speechText.setPosition({ window.getSize().x / 2 - speechText.getLocalBounds().size.x / 2.5f, 200.f });
+		}
+
+		if (upgrade1Button->contains(click) && current_state == GameState::WIN)
+		{
+			if (cash >= upgrade1Cost)
 			{
-				current_state = GameState::PLAYING;
+				cash -= upgrade1Cost;
+				upgrade1Cost += 5 * days;
+				turnLeft += 1;
+				std::cout << "Upgrade 1 purchased" << std::endl;
 			}
 
-			else if (current_state == GameState::GAMEOVER)
+			else
 			{
-				init();
-				current_state = GameState::MENU;
+				std::cout << "Not enough cash for Upgrade 1" << std::endl;
+			}
+
+		}
+
+		if (upgrade2Button->contains(click) && current_state == GameState::WIN)
+		{
+			if (cash >= upgrade2Cost)
+			{
+				cash -= upgrade2Cost;
+				upgrade2Cost += 5 * days;
+				lives += 1;
+				std::cout << "Upgrade 2 purchased" << std::endl;
+			}
+
+			else
+			{
+				std::cout << "Not enough cash for Upgrade 2" << std::endl;
+			}
+		}
+
+		if (upgrade3Button->contains(click) && current_state == GameState::WIN)
+		{
+			if (cash >= upgrade3Cost)
+			{
+				cash -= upgrade3Cost;
+				upgrade3Cost += 5 * days;
+				pay += 5 * days/2;
+
+				std::cout << "Upgrade 3 purchased" << std::endl;
+			}
+
+			else
+			{
+				std::cout << "Not enough cash for Upgrade 3" << std::endl;
 			}
 		}
 
@@ -421,7 +673,7 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 				if (correct)
 				{
 					std::cout << "Correct decision" << std::endl;
-					score += 15;
+					cash += pay;
 				}
 				else
 				{
@@ -461,17 +713,8 @@ void Game::keyPressed(const sf::Event::KeyPressed* event)
 		}
 	}
 	
-	if (event->scancode == sf::Keyboard::Scancode::Enter && (current_state == GameState::PAUSED || current_state == GameState::WIN || current_state == GameState::MENU))
-	{
-		current_state = GameState::PLAYING;
-	}
-	if (event->scancode == sf::Keyboard::Scancode::Enter && current_state == GameState::GAMEOVER)
-	{
-		init();
-		current_state = GameState::MENU;
-	}
-
-	// Testing GameSate
+	// Testing GameSate 
+	/*
 	if (event->scancode == sf::Keyboard::Scancode::Num1)
 	{
 		current_state = GameState::MENU;
@@ -491,7 +734,7 @@ void Game::keyPressed(const sf::Event::KeyPressed* event)
 	if (event->scancode == sf::Keyboard::Scancode::Num5)
 	{
 		current_state = GameState::PAUSED;
-	}
+	}*/
 
 }
 
